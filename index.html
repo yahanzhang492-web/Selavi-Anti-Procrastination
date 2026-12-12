@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d16">
+<title>Selavi's Anti-Procrastination Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#090d16;--panel:#111827;--panel2:#151f30;--line:#26344a;--text:#e8eef8;--muted:#8c9ab0;--cyan:#80d9e8;--green:#9ce2bb;--pink:#e9a9c5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#17283b 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:1050px;margin:auto;padding:34px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:38px}.brand{font-size:12px;letter-spacing:.2em;color:var(--cyan)}.date{font-size:12px;color:var(--muted)}
+h1{font-size:clamp(30px,6vw,54px);line-height:1.08;letter-spacing:-.04em;margin:0 0 12px}.sub{color:var(--muted);margin:0 0 30px}.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.card{background:linear-gradient(145deg,rgba(21,31,48,.96),rgba(13,20,32,.96));border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 50px #0003}.card h2{font-size:17px;margin:0 0 16px}.eyebrow{font-size:10px;letter-spacing:.18em;color:var(--cyan);margin-bottom:8px}
+input,button{font:inherit}input[type=text]{width:100%;background:#0a111d;border:1px solid #34445d;color:var(--text);border-radius:10px;padding:13px 14px;outline:none}input:focus{border-color:var(--cyan)}
+.row{display:flex;gap:9px}.row input{flex:1;min-width:0}button{border:1px solid #40536e;background:#1b2a3f;color:var(--text);padding:11px 15px;border-radius:10px;cursor:pointer}button.primary{background:#b4e9ed;color:#10202a;border-color:#b4e9ed;font-weight:650}button:hover{filter:brightness(1.12)}button:disabled{opacity:.4;cursor:not-allowed}
+.tasklist{list-style:none;padding:0;margin:18px 0 0}.task{display:flex;align-items:center;gap:11px;padding:12px 2px;border-bottom:1px solid #26344a}.task:last-child{border:0}.task span{flex:1;overflow-wrap:anywhere}.task.done span{text-decoration:line-through;color:#78869a}.task input{accent-color:#8bd8d1;width:17px;height:17px}.delete{padding:5px 9px;color:#a9b5c6;background:transparent;border-color:transparent}.empty{color:var(--muted);font-size:13px;padding:18px 0}
+.timer{text-align:center;padding:14px 0 4px}.time{font-size:clamp(48px,9vw,72px);font-variant-numeric:tabular-nums;letter-spacing:-.05em}.timer p{color:var(--muted);margin:0 0 18px}.presets,.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}.preset.active{border-color:var(--cyan);color:var(--cyan)}.progress{height:5px;background:#26344a;border-radius:9px;overflow:hidden;margin:18px 0}.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .25s}
+.mission{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:20px}.mission p{margin:4px 0 0;color:var(--muted)}.mission strong{font-size:18px}.stats{display:flex;gap:24px;color:var(--muted);font-size:12px;margin-top:20px}.stats b{display:block;color:var(--text);font-size:21px;font-weight:550}.footer{color:#68778d;font-size:11px;text-align:center;margin-top:28px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.mission{grid-column:auto;align-items:flex-start;flex-direction:column}.wrap{padding:24px 15px 45px}.card{padding:18px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand">SELAVI / PERSONAL LAB</div><div class="date" id="date"></div></header>
+<div class="eyebrow">ANTI-PROCRASTINATION SYSTEM · 001</div><h1>Do the next<br>small thing.</h1><p class="sub">不用突然变得自律。先把下一步变得足够小。</p>
+<section class="grid">
+<div class="card"><div class="eyebrow">01 / TASK CONTAINMENT</div><h2>任务收容所</h2><form class="row" id="taskForm"><input id="taskInput" type="text" maxlength="160" placeholder="把脑子里那件事放进来…" autocomplete="off"><button class="primary" type="submit">收录 +</button></form><ul class="tasklist" id="taskList"></ul><div class="stats"><div><b id="remaining">0</b>待处理</div><div><b id="completed">0</b>已完成</div><div><b id="total">0</b>总计</div></div></div>
+<div class="card"><div class="eyebrow">02 / FOCUS PROTOCOL</div><h2>专注计时器</h2><div class="timer"><div class="time" id="clock">25:00</div><p id="timerLabel">选一个短时段，先开始就好。</p><div class="presets"><button class="preset" data-min="10">10 min</button><button class="preset" data-min="15">15 min</button><button class="preset active" data-min="25">25 min</button></div><div class="progress"><div id="bar"></div></div><div class="controls"><button class="primary" id="start">开始</button><button id="reset">重置</button></div></div></div>
+<div class="card mission"><div><div class="eyebrow">03 / NEXT ACTION</div><strong>今日行动指令</strong><p id="missionText">从任务列表里抽取一件小事。</p></div><button id="draw">随机抽取一件</button></div>
+</section><div class="footer">YOUR PACE IS A VALID PACE · SELAVI</div>
+</main>
+<script>
+(()=>{const KEY='selavi-anti-procrastination-v1';let tasks=[];try{tasks=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(tasks))tasks=[]}catch(e){tasks=[]}
+const $=id=>document.getElementById(id);const save=()=>localStorage.setItem(KEY,JSON.stringify(tasks));const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){const list=$('taskList');list.innerHTML='';if(!tasks.length)list.innerHTML='<li class="empty">这里暂时空着。先收容一件让你分心的事吧。</li>';tasks.forEach(t=>{const li=document.createElement('li');li.className='task'+(t.done?' done':'');li.innerHTML='<input type="checkbox" '+(t.done?'checked':'')+' aria-label="完成任务"><span>'+esc(t.text)+'</span><button class="delete" aria-label="删除任务">×</button>';li.querySelector('input').addEventListener('change',e=>{t.done=e.target.checked;save();render()});li.querySelector('button').addEventListener('click',()=>{tasks=tasks.filter(x=>x.id!==t.id);save();render()});list.appendChild(li)});$('remaining').textContent=tasks.filter(t=>!t.done).length;$('completed').textContent=tasks.filter(t=>t.done).length;$('total').textContent=tasks.length}
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();const input=$('taskInput'),text=input.value.trim();if(!text)return;tasks.unshift({id:Date.now()+Math.random(),text,done:false});save();input.value='';render();input.focus()});
+$('draw').addEventListener('click',()=>{const pending=tasks.filter(t=>!t.done);$('missionText').textContent=pending.length?pending[Math.floor(Math.random()*pending.length)].text:'暂时没有待办事项。你可以先休息，或者收录一件新任务。'});
+$('date').textContent=new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date());render();
+let duration=1500,left=1500,interval=null;const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');function update(){ $('clock').textContent=fmt(left);$('bar').style.width=((duration-left)/duration*100)+'%'}
+function stop(){if(interval){clearInterval(interval);interval=null}}function reset(){stop();left=duration;$('start').textContent='开始';$('timerLabel').textContent='选一个短时段，先开始就好。';update()}
+document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.preset').forEach(x=>x.classList.remove('active'));b.classList.add('active');duration=Number(b.dataset.min)*60;reset()}));
+$('start').addEventListener('click',()=>{if(interval){stop();$('start').textContent='继续';$('timerLabel').textContent='暂停中。';return}if(left<=0)left=duration;$('start').textContent='暂停';$('timerLabel').textContent='只做眼前这一小段。';interval=setInterval(()=>{left--;update();if(left<=0){stop();$('start').textContent='重新开始';$('timerLabel').textContent='这一段完成了。可以起来活动一下。';}},1000)});
+$('reset').addEventListener('click',reset);update();
+})();
+</script></body></html>
